@@ -6,25 +6,58 @@
 //
 
 import SwiftUI
+import Combine
 
 struct ContentView: View {
+    @State var timesClicked = 0
+    @State var isShowingSheet = false
+    @State var timerInterval: Double = 1.0
+    @State var hasStarted = false
+    @State var timer = Timer.publish(every: 1.0, on: .main, in: .common)
+    
     var body: some View {
-        VStack {
-            Text("Hallo")
-            Button(
-                action: {
-                    print("Click cookie")
-                },
-                label: {
-                Image("cookie")
-                    .resizable(resizingMode: .stretch)
-                    .aspectRatio(contentMode: .fit)
+        NavigationView {
+            VStack {
+                Button(
+                    action: {
+                        timesClicked += 1
+                    },
+                    label: {
+                    Image("cookie")
+                        .resizable(resizingMode: .stretch)
+                        .aspectRatio(contentMode: .fit)
+                    }
+                )
+
+                Text("Clicked cookie " + String(timesClicked) + " times")
+                Spacer()
+                HStack {
+                    NavigationLink(destination: CreditsView()) { Text("Credits") }
+                    Spacer()
+                    Button("Store",
+                        action: {
+                            isShowingSheet = true
+                    })
+                }
+                Spacer()
+                
+            }
+            .padding(.all)
+            .navigationBarTitle("Cookie clicker")
+            .sheet(
+                isPresented: $isShowingSheet,
+                content: {
+                    StoreView(timesClicked: $timesClicked, timerInterval: $timerInterval, timer: $timer, hasStarted: $hasStarted)
                 }
             )
-
-            Text("Hello, world!")
+            .onReceive(timer.autoconnect()) { _ in
+                if hasStarted {
+                    timesClicked += 1
+                }
+            }
         }
-        .padding()
+        .navigationViewStyle(StackNavigationViewStyle())
+
     }
 }
 
