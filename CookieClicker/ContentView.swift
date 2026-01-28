@@ -10,9 +10,18 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
+            Text("Hallo")
+            Button(
+                action: {
+                    print("Click cookie")
+                },
+                label: {
+                Image("cookie")
+                    .resizable(resizingMode: .stretch)
+                    .aspectRatio(contentMode: .fit)
+                }
+            )
+
             Text("Hello, world!")
         }
         .padding()
